@@ -1,5 +1,6 @@
 # The shared rules of the gitleaks scan. They hold for any repository:
-# gitleaks' own rules for keys and tokens, and two for personal data.
+# gitleaks' own rules for keys and tokens, two for personal data, and one
+# for Unicode bidirectional controls.
 #
 # A repository with a .gitleaks.toml of its own uses that file instead,
 # and none of these rules. For one known finding, a `gitleaks:allow`
@@ -48,3 +49,21 @@ keywords = ["/home/", "/users/"]
   [[rules.allowlists]]
   description = "Names that stand in for any user in examples and tests."
   regexes = ['''^(?:user|username|me|test)$''']
+
+[[rules]]
+id = "bidi-control"
+description = "A Unicode bidirectional control can show text in an order that is not the order a program reads it. Remove it."
+# The embedding, override and isolate controls of CVE-2021-42574. The
+# left-to-right and right-to-left marks, U+200E and U+200F, stay out:
+# they do not reorder text as these controls do, and right-to-left text
+# uses them.
+# The escapes keep these characters out of this file. A keyword would
+# have to be the character itself, so the rule has none and runs on
+# each file.
+# gitleaks also decodes an escape or a code point that names one of these
+# characters, and reports it as the character.
+regex = '''[\x{202A}-\x{202E}\x{2066}-\x{2069}]'''
+
+  [[rules.allowlists]]
+  description = "Image, audio and video files that gitleaks reads. Their bytes can form one of these characters by chance."
+  paths = ['''(?i)\.(?:avif|heic|icns|ico|psd|webp|flac|mp3|ogg|wav|mov|mp4|webm)$''']

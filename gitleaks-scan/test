@@ -1,11 +1,12 @@
 #!/bin/bash
-# Prove the scanner. The shared rules catch a key, an email address and a
-# home folder path, and pass the safe spellings. A repository's own
-# .gitleaks.toml replaces them, and its .gitleaksignore drops a known
-# finding. The commit scan finds a secret that a later commit removed.
-# The message scan finds an address in a commit message, passes one in a
-# Co-authored-by or Signed-off-by trailer, and drops a known finding that
-# .gitleaksignore names by its commit.
+# Prove the scanner. The shared rules catch a key, an email address, a
+# home folder path and a Unicode bidirectional control, and pass the safe
+# spellings. A repository's own .gitleaks.toml replaces them, and its
+# .gitleaksignore drops a known finding. The commit scan finds a secret
+# that a later commit removed. The message scan finds an address in a
+# commit message, passes one in a Co-authored-by or Signed-off-by
+# trailer, and drops a known finding that .gitleaksignore names by its
+# commit.
 # Each fake value is made here, when the test runs, so none is ever
 # committed.
 set -euo pipefail
@@ -79,6 +80,29 @@ for name in user username me test; do
   tree "stand-in-$name" "HOME=/home/$name and /Users/$name"
   expect "stand-in-$name" "" dir
 done
+
+# Each control is written as its UTF-8 bytes, so this file holds none.
+# The first and the last of each range prove the range.
+n=0
+for control in $'\xe2\x80\xaa' $'\xe2\x80\xae' \
+  $'\xe2\x81\xa6' $'\xe2\x81\xa9'; do
+  n=$((n + 1))
+  tree "bidi-$n" "if name != \"a${control}b\" {"
+  expect "bidi-$n" bidi-control dir
+done
+
+# Text in other scripts, the left-to-right and right-to-left marks, and
+# the characters next to each range of controls.
+tree bidi-safe $'caf\xc3\xa9 \xe2\x80\x94 \xe6\x97\xa5 \xf0\x9f\x9a\x80
+\xd7\xa9\xd7\x9c\xd7\x95\xd7\x9d\xe2\x80\x8f \xe2\x80\x8e
+\xe2\x80\xa9 \xe2\x80\xaf \xe2\x81\xa5 \xe2\x81\xaa'
+expect bidi-safe "" dir
+
+# The bytes of an image can form a control by chance.
+mkdir "$work/bidi-image"
+printf 'RIFF\x00\x00\x00\x00WEBP\xe2\x80\xae\x00' \
+  >"$work/bidi-image/image.webp"
+expect bidi-image "" dir
 
 tree own-rules "value = $email"
 printf '[extend]\nuseDefault = true\n' >"$work/own-rules/.gitleaks.toml"

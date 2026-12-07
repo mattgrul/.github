@@ -4,8 +4,8 @@
 # runtime, so it holds for a repository of any kind.
 name: gitleaks scan
 description: >-
-  Scan the files, and the commits of a pull request, for secrets and
-  personal data.
+  Scan the files, and the commits of a pull request, for secrets,
+  personal data and Unicode bidirectional controls.
 
 runs:
   using: composite
