@@ -201,8 +201,10 @@ step. GitHub names the check after the job. The caller above reports
 `gitleaks-scan`, and that is the name a ruleset requires.
 
 The rules live here, in `gitleaks-scan/gitleaks.toml`: gitleaks' own
-rules for keys and tokens, and two for personal data, email addresses
-and home folder paths. A repository with a `.gitleaks.toml` of its own
+rules for keys and tokens, two for personal data, email addresses and
+home folder paths, and one for Unicode bidirectional controls. A
+bidirectional control can show source text in an order that is not the
+order a program reads it. A repository with a `.gitleaks.toml` of its own
 uses that file instead, and none of the shared rules. For one known
 finding, a `gitleaks:allow` comment on its line, or an entry in a
 `.gitleaksignore`, keeps the shared rules. An entry names a finding in
