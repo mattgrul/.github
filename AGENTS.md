@@ -1,4 +1,4 @@
-Agent sessions for this repository start in the owner's home repository. Its AGENTS.md holds the account rules.
+Agent sessions for this repository start in the owner's home repository. Its AGENTS.md holds the account rules. When the session did not start there, read that AGENTS.md first.
 
 # Working in this repository
 
