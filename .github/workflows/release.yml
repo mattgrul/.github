@@ -1,11 +1,3 @@
-# A release workflow that a repository calls by path, and that releases
-# this repository when run from here. It names no language and no
-# runtime, so it holds for a repository of any kind.
-#
-# It drafts a release and commits nothing, because the branch ruleset
-# refuses every direct push to a protected branch. A branch ruleset does
-# not restrict a tag, so the version lives in the tag, which GitHub
-# creates when the draft is published.
 name: Release
 
 on:
@@ -27,8 +19,6 @@ on:
       tag:
         description: "The tag of the drafted release, such as v1.2.3."
         value: ${{ jobs.release.outputs.tag }}
-  # This repository releases the workflow itself. A tag gives Dependabot
-  # a version to offer, so a caller's pin can move without a hand edit.
   workflow_dispatch:
     inputs:
       bump:
@@ -39,20 +29,11 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # Two runs that start together would both pass the check for an
-    # existing release and draft the same version twice. In one group,
-    # runs take turns, so the second sees the draft of the first. The name
-    # must differ from any group of a caller, which could otherwise cancel
-    # the caller's own run.
     concurrency:
       group: release-draft
       cancel-in-progress: false
-    # Enough to draft a release. Nothing here writes a branch or a tag.
     permissions:
       contents: write
-    # A caller that attaches its own assets needs the draft's tag. Without
-    # it the caller has to find the draft by matching a commit, which picks
-    # arbitrarily when two drafts target one commit.
     outputs:
       tag: ${{ steps.cut.outputs.tag }}
     steps:
@@ -85,16 +66,11 @@ jobs:
             esac
           fi
 
-          # BRANCH holds the short name of the ref, and a tag can carry the
-          # name of a branch. So the ref must be a branch.
           if [[ "$REF_TYPE" != branch ]]; then
             echo "Release from a branch. Got the $REF_TYPE '$BRANCH'." >&2
             exit 1
           fi
 
-          # The branch model releases from the default branch and from a
-          # released major line, such as 1.x. Anywhere else is a mistake,
-          # not a release. On a major line, line holds its major.
           line=
           if [[ "$BRANCH" =~ ^([0-9]+)\.x$ ]]; then
             line=${BASH_REMATCH[1]}
@@ -104,9 +80,6 @@ jobs:
             exit 1
           fi
 
-          # git/refs/tags answers 404 on a repository that has no tag yet.
-          # Any other failure stops the run, so a lost answer never reads as
-          # "no tags" and drafts v0.0.1.
           if ! refs=$(gh api "repos/$REPO/git/refs/tags" --jq '.[].ref' \
                       2>"$RUNNER_TEMP/refs.err"); then
             if ! grep -q 'HTTP 404' "$RUNNER_TEMP/refs.err"; then
@@ -115,8 +88,6 @@ jobs:
             fi
             refs=
           fi
-          # A major line counts from its own highest tag, not the highest of
-          # all, so a fix on 1.x drafts v1.0.2 even when v2.0.0 exists.
           major_re='[0-9]\+'
           if [[ -n "$line" ]]; then
             major_re=$line
@@ -136,7 +107,6 @@ jobs:
               exit 1
             fi
           fi
-          # No tag that reads as a version means: start from v0.0.0.
           last=${last:-v0.0.0}
 
           if [[ -n "$VERSION" ]]; then
@@ -149,7 +119,6 @@ jobs:
               exit 1
             fi
             tag="v$VERSION"
-            # A published version cannot be released again or rewound.
             if ! printf '%s\n' "$last" "$tag" | sort -V -C -u; then
               echo "$tag must be strictly above $last." >&2
               exit 1
@@ -164,9 +133,6 @@ jobs:
             tag="v$major.$minor.$patch"
           fi
 
-          # A draft has no tag, so the lookup above does not see it. Without
-          # this check, a second run before the draft is published drafts
-          # the same version again.
           releases=$(gh api --paginate "repos/$REPO/releases" \
                        --jq '.[].tag_name')
           if grep -qxF "$tag" <<<"$releases"; then
@@ -176,14 +142,6 @@ jobs:
 
           echo "$last -> $tag on $BRANCH"
 
-          # --generate-notes writes the notes from the pull request titles
-          # merged since the release before this one, as CONTRIBUTING.md
-          # promises. The call names no start tag, because GitHub finds the
-          # start by itself. On an N.x branch it starts from the last vN.Y.Z
-          # release, which is the correct one, and not from the newest
-          # release of the repository.
-          # --draft holds the release for review, and GitHub creates the tag
-          # when the draft is published.
           gh release create "$tag" \
             --repo "$REPO" \
             --target "$SHA" \

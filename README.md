@@ -67,8 +67,6 @@ on:
 jobs:
   release:
     uses: mattgrul/.github/.github/workflows/release.yml@COMMIT_SHA # vX.Y.Z
-    # A called workflow holds no more than its caller grants, and the
-    # default token is read only.
     permissions:
       contents: write
     with:

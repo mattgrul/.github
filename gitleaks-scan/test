@@ -1,14 +1,4 @@
 #!/bin/bash
-# Prove the scanner. The shared rules catch a key, an email address, a
-# home folder path and a Unicode bidirectional control, and pass the safe
-# spellings. A repository's own .gitleaks.toml replaces them, and its
-# .gitleaksignore drops a known finding. The commit scan finds a secret
-# that a later commit removed. The message scan finds an address in a
-# commit message, passes one in a Co-authored-by or Signed-off-by
-# trailer, and drops a known finding that .gitleaksignore names by its
-# commit.
-# Each fake value is made here, when the test runs, so none is ever
-# committed.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -17,7 +7,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 
-# pick CHARS N: N characters drawn from CHARS.
 pick() {
   local out='' i
   for ((i = 0; i < $2; i++)); do out+=${1:RANDOM % ${#1}:1}; done
@@ -29,15 +18,11 @@ email="$(pick $lower 8).$(pick $lower 5)@$(pick $lower 7).com"
 user=$(pick $lower 7)
 host=$(pick $lower 7).com
 
-# tree FOLDER TEXT: make $work/FOLDER with one file.txt that holds TEXT.
 tree() {
   mkdir -p "$work/$1"
   printf '%s\n' "$2" >"$work/$1/file.txt"
 }
 
-# expect FOLDER RULES SCAN...: run the scan on $work/FOLDER and compare the
-# rules its log names, as one sorted line, with RULES. Empty RULES means a
-# clean scan, which must also exit 0. The log stays in $log.
 expect() {
   local folder=$1 want=$2 code=0 found want_code=1
   shift 2
@@ -81,8 +66,6 @@ for name in user username me test; do
   expect "stand-in-$name" "" dir
 done
 
-# Each control is written as its UTF-8 bytes, so this file holds none.
-# The first and the last of each range prove the range.
 n=0
 for control in $'\xe2\x80\xaa' $'\xe2\x80\xae' \
   $'\xe2\x81\xa6' $'\xe2\x81\xa9'; do
@@ -91,14 +74,11 @@ for control in $'\xe2\x80\xaa' $'\xe2\x80\xae' \
   expect "bidi-$n" bidi-control dir
 done
 
-# Text in other scripts, the left-to-right and right-to-left marks, and
-# the characters next to each range of controls.
 tree bidi-safe $'caf\xc3\xa9 \xe2\x80\x94 \xe6\x97\xa5 \xf0\x9f\x9a\x80
 \xd7\xa9\xd7\x9c\xd7\x95\xd7\x9d\xe2\x80\x8f \xe2\x80\x8e
 \xe2\x80\xa9 \xe2\x80\xaf \xe2\x81\xa5 \xe2\x81\xaa'
 expect bidi-safe "" dir
 
-# The bytes of an image can form a control by chance.
 mkdir "$work/bidi-image"
 printf 'RIFF\x00\x00\x00\x00WEBP\xe2\x80\xae\x00' \
   >"$work/bidi-image/image.webp"

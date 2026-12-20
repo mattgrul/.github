@@ -75,6 +75,9 @@ stops being true.
   for a stock template. Every stock template names a contact and
   promises a reporting process, and the account has neither.
   `CODE_OF_CONDUCT.md` is written here instead and forgoes the tick.
+- A security contact link in `.github/ISSUE_TEMPLATE/config.yml`: where
+  private vulnerability reporting is on, GitHub adds its own entry to
+  the chooser.
 
 ## The release workflow
 
@@ -85,8 +88,10 @@ README lists the jobs a caller may add: one that reads its version from
 a file, and one that attaches its artifacts. Keep the workflow general
 enough that a caller needs no third.
 
-The workflow drafts a release and commits nothing. The header of
-`release.yml` says why. When the account owner asks for a release of
+The workflow drafts a release and commits nothing, because the branch
+ruleset refuses every direct push to a protected branch. A branch
+ruleset does not restrict a tag, so the version lives in the tag, which
+GitHub creates when the draft is published. When the account owner asks for a release of
 this repository, choose the part to raise from the list in README.
 
 ## The gitleaks scan
@@ -124,3 +129,18 @@ docker run --rm -v "$PWD:/repo:ro" -w /repo gitleaks-scan dir
 
 No test covers `release.yml`. After a change to it, trace each refusal
 and each path of its script by hand against the README's description.
+Keep these parts, which look removable:
+
+- The concurrency group `release-draft`. Two runs that start together
+  would both draft the same version. Its name must differ from any
+  group of a caller, or it can cancel the caller's own run.
+- The check that the ref is a branch. `github.ref_name` holds the short
+  name, and a tag can carry the name of a branch.
+- The 404 check on `git/refs/tags`. Only a 404 means that the
+  repository has no tag yet. Any other failure stops the run, so a lost
+  answer never drafts `v0.0.1`.
+- The check of the release list. A draft has no tag, so the tag lookup
+  does not see it.
+- `--generate-notes` with no start tag. GitHub finds the start itself,
+  and on an `N.x` branch that is the last `vN.Y.Z` release, not the
+  newest release of the repository.
