@@ -1,6 +1,3 @@
-# The required check "checks": prove the rules of the gitleaks scan
-# before a release carries them to a caller. The job shows what the
-# shared rules catch and what they pass.
 name: checks
 
 on:

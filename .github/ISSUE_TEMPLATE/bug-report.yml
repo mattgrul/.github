@@ -1,19 +1,8 @@
-# The form assumes nothing about a language, a runtime or an operating
-# system. The three required text fields are the shape of a good bug
-# report in any domain. The environment field asks for relevant context
-# without naming a tool.
 name: Bug report
 description: Something behaves differently from how it should
-# One label for the category and one for the state, as a triaged issue
-# carries.
-# Both labels must exist in this repository, or GitHub drops the missing
-# one without a warning.
 labels: [bug, needs-triage]
 
 body:
-  # The form opens at issues/new, so "../discussions" points to the
-  # Discussions of the repository that shows it. A repository with
-  # Discussions turned off shows a 404 there.
   - type: markdown
     attributes:
       value: |
