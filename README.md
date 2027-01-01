@@ -248,5 +248,7 @@ here and choose the part to raise:
 
 No caller pins an inherited file, so a change to one needs no release.
 
-Publish the draft as for any release. Dependabot offers the new tag to
-each caller.
+Publish the draft as for any release. Then move the pins in the account's
+template repository, and run the sync that copies them to the other
+repositories of the account. Dependabot offers the new tag to any other
+caller.
