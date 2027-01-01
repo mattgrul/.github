@@ -78,3 +78,21 @@ No test covers `release.yml`. After a change to it, trace each refusal and each 
 - The 404 check on `git/refs/tags`. Only a 404 means that the repository has no tag yet. Any other failure stops the run, so a lost answer never drafts `v0.0.1`.
 - The check of the release list. A draft has no tag, so the tag lookup does not see it.
 - `--generate-notes` with no start tag. GitHub finds the start itself, and on an `N.x` branch that is the last `vN.Y.Z` release, not the newest release of the repository.
+
+<!-- BEGIN shared text. Change it in the template repository. Write this repository's own text outside these lines. -->
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as GitHub issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+<!-- END shared text -->
