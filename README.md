@@ -214,7 +214,7 @@ gitleaks runs from its own image, pinned by digest in
 
 Two workflows prove the scan here. `.github/workflows/gitleaks-scan.yml`
 runs the action on this repository, as a caller does, but from the
-checkout and not from a release.
+commit that runs and not from a release.
 `.github/workflows/checks.yml` runs `gitleaks-scan/test`,
 which shows what the rules catch and what they pass.
 
