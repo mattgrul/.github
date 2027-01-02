@@ -24,12 +24,9 @@ updates:
   - package-ecosystem: github-actions
     directory: /gitleaks-scan
     schedule:
-      interval: cron
-      cronjob: "0 6 * * *"
+      interval: weekly
     cooldown:
       default-days: 7
-      exclude:
-        - mattgrul/*
     groups:
       gitleaks-scan-actions:
         patterns:
