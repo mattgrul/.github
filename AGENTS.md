@@ -15,14 +15,14 @@ The test: a future repository may be a library, a web application, a font or a d
 
 ## Settings that hold these files true
 
-A private settings repository configures every repository of the account as code. Each item below depends on it, and a change there falsifies the item without warning.
+`mattgrul/infra` configures every repository of the account as code. Each item below depends on it, and a change there falsifies the item without warning.
 
-- The issue forms set `labels:` on a new issue. The settings repository gives every repository `bug`, `enhancement` and `needs-triage`. GitHub drops a missing label from the form without a warning, and also requires each label to exist in this repository.
+- The issue forms set `labels:` on a new issue. `mattgrul/infra` gives every repository `bug`, `enhancement` and `needs-triage`. GitHub drops a missing label from the form without a warning, and also requires each label to exist in this repository.
 - "Every pull request lands squashed, named after the pull request title" in `CONTRIBUTING.md` is the merge setting: squash only, title from the pull request.
 - "A reason in the commit message" holds because the squashed commit keeps the branch's commit messages as its body.
-- "Use the Discussions tab" holds because the settings repository turns Discussions on for every repository, public or private, unless its entry says otherwise.
-- The caller examples in the README grant `contents: write` because the settings repository defaults the workflow token to read.
-- `.github/dependabot.yml` labels its pull requests `dependencies` alone. The settings repository gives every repository that label and deletes any label it does not name, which would include the ecosystem label Dependabot adds by default.
+- "Use the Discussions tab" holds because `mattgrul/infra` turns Discussions on for every repository, public or private, unless its entry says otherwise.
+- The caller examples in the README grant `contents: write` because `mattgrul/infra` defaults the workflow token to read.
+- `.github/dependabot.yml` labels its pull requests `dependencies` alone. `mattgrul/infra` gives every repository that label and deletes any label it does not name, which would include the ecosystem label Dependabot adds by default.
 
 No setting chooses the branch a pull request targets. The ruleset protects `main` and each `N.x` from a direct push and a force push, but no rule names a target branch. So "Which branch?" in `CONTRIBUTING.md` asks for judgement and promises no check.
 

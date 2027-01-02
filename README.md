@@ -176,4 +176,4 @@ This repository releases with its own release workflow. One tag covers the relea
 
 No caller pins an inherited file, so a change to one needs no release.
 
-Publish the draft as for any release. Then move the pins in the account's template repository, and run the sync that copies them to the other repositories of the account. Dependabot offers the new tag to any other caller.
+Publish the draft as for any release. Then move the pins in `mattgrul/repo-template`, and run the sync in `mattgrul/infra` that copies them to the other repositories of the account. Dependabot offers the new tag to any other caller.
